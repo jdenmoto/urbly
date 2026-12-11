@@ -83,28 +83,9 @@ jobs:
           PREVIEW_URL=$(grep -Eo 'https://[a-z0-9-]+--[a-z0-9-]+\.web\.app' deploy-output.log | tail -n 1 || true)
           echo "preview_url=$PREVIEW_URL" >> "$GITHUB_OUTPUT"
 
-      - name: Deploy backend (functions + rules + indexes)
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-        run: |
-          echo "$FIREBASE_SERVICE_ACCOUNT" > "$HOME/firebase-sa.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$HOME/firebase-sa.json"
-          npm run deploy:backend -- --project "$FIREBASE_PROJECT_ID"
-
-      - name: Reset and seed develop data
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-          SEED_DEMO_PASSWORD: ${{ secrets.SEED_DEMO_PASSWORD }}
-        run: |
-          echo "$FIREBASE_SERVICE_ACCOUNT" > "$HOME/firebase-sa.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$HOME/firebase-sa.json"
-          export FIREBASE_SERVICE_ACCOUNT_PATH="$HOME/firebase-sa.json"
-          export FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID"
-          npm run firestore:clear
-          npm run seed:all
-          npm run seed:smoke
+      # Staging solo publica el canal de Hosting. NO desplegar backend ni ejecutar
+      # firestore:clear/seed aqui mientras develop y main compartan FIREBASE_PROJECT_ID
+      # (project/runs/2026-12-11-fix-graves-1-4.md). Restaurar solo con un proyecto de staging propio.
 
       - name: Whitelist staging URL in API key referrers
         if: ${{ steps.deploy_staging.outputs.preview_url != '' }}

@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import admin from 'firebase-admin';
 import dotenv from 'dotenv';
+import { assertDestructiveProjectAllowed } from './lib/projectGuard.mjs';
 
 dotenv.config({ path: path.resolve('.env') });
 dotenv.config({ path: path.resolve('.env.local'), override: true });
@@ -21,6 +22,7 @@ if (!fs.existsSync(absolutePath)) {
 }
 
 const serviceAccount = JSON.parse(fs.readFileSync(absolutePath, 'utf-8'));
+assertDestructiveProjectAllowed(process.env.FIREBASE_PROJECT_ID || serviceAccount.project_id);
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
   projectId

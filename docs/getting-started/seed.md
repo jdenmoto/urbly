@@ -4,7 +4,8 @@
 ```bash
 FIREBASE_PROJECT_ID=
 FIREBASE_SERVICE_ACCOUNT_PATH=./service-account.json
-SEED_DEMO_PASSWORD=UrblyDemo2026!
+SEED_DEMO_PASSWORD=   # obligatorio, sin valor por defecto; no lo commitees
+# Solo proyectos *-staging, *-dev, *-test o demo-*; otro: ALLOW_DESTRUCTIVE_PROJECT_ID=<id exacto>
 ```
 
 ## Seed base de Firestore

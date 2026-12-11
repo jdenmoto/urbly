@@ -2,14 +2,20 @@ import fs from 'fs';
 import path from 'path';
 import admin from 'firebase-admin';
 import dotenv from 'dotenv';
+import { assertDestructiveProjectAllowed } from './lib/projectGuard.mjs';
 
 dotenv.config({ path: path.resolve('.env') });
 dotenv.config({ path: path.resolve('.env.local'), override: true });
 
 const projectId = process.env.FIREBASE_PROJECT_ID;
 const serviceAccountPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH || process.env.GOOGLE_APPLICATION_CREDENTIALS;
-const demoPassword = process.env.SEED_DEMO_PASSWORD || 'UrblyDemo2026!';
+const demoPassword = process.env.SEED_DEMO_PASSWORD;
 const inlineServiceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
+
+if (!demoPassword) {
+  console.error('Missing env var: SEED_DEMO_PASSWORD (no hay valor por defecto).');
+  process.exit(1);
+}
 
 if (!projectId || (!serviceAccountPath && !inlineServiceAccount)) {
   console.error(
@@ -35,6 +41,7 @@ if (inlineServiceAccount) {
   serviceAccount = JSON.parse(fs.readFileSync(absolutePath, 'utf-8'));
 }
 
+assertDestructiveProjectAllowed(projectId || serviceAccount.project_id);
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
   projectId: projectId || serviceAccount.project_id
@@ -111,4 +118,4 @@ for (const userData of demoUsers) {
   console.log(`Seeded demo user ${userData.email} (${userData.role})`);
 }
 
-console.log(`Demo users ready. Shared password: ${demoPassword}`);
+console.log('Demo users ready. Password = valor de SEED_DEMO_PASSWORD.');
