@@ -29,6 +29,7 @@ Flujo esperado: `feature/**` -> `develop` -> `main`.
 ### Antes de staging (`deploy-develop.yml`)
 - Solo corre si `CI` terminó en `success` para `develop`.
 - Revalida el mismo `head_sha`; no despliega el estado más reciente de la rama si ese SHA cambió después.
+- Staging publica **solo** el canal de Hosting `develop`: no despliega Functions/reglas ni borra/siembra Firestore (el proyecto puede ser el de producción).
 - Si falta `FIREBASE_BROWSER_KEY_ID`, staging despliega igual pero se omite el whitelist automático de la URL.
 
 ### Antes de producción (`deploy.yml`)

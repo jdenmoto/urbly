@@ -513,14 +513,20 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Comodin legacy. Excluye colecciones con reglas propias: Firestore suma los
+    // match con OR, asi que sin esta exclusion anularia accounts/members/users.
+    function isLegacyCollection(collectionId) {
+      return !(collectionId in ['service_orders', 'accounts', 'users']);
+    }
+
     match /{collectionId}/{documentId} {
-      allow read: if isStaff();
-      allow write: if collectionId != 'service_orders' && (isAdmin() || isEditor());
+      allow read: if isLegacyCollection(collectionId) && isStaff();
+      allow write: if isLegacyCollection(collectionId) && (isAdmin() || isEditor());
     }
 
     match /{collectionId}/{documentId}/{document=**} {
-      allow read: if isStaff();
-      allow write: if collectionId != 'service_orders' && (isAdmin() || isEditor());
+      allow read: if isLegacyCollection(collectionId) && isStaff();
+      allow write: if isLegacyCollection(collectionId) && (isAdmin() || isEditor());
     }
   }
 }

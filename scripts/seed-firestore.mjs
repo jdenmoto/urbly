@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import admin from 'firebase-admin';
 import dotenv from 'dotenv';
+import { assertDestructiveProjectAllowed } from './lib/projectGuard.mjs';
 
 dotenv.config({ path: path.resolve('.env') });
 dotenv.config({ path: path.resolve('.env.local'), override: true });
@@ -35,6 +36,7 @@ function resolveServiceAccount() {
 }
 
 const serviceAccount = resolveServiceAccount();
+assertDestructiveProjectAllowed(projectId || serviceAccount.project_id);
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
   projectId: projectId || serviceAccount.project_id

@@ -566,4 +566,32 @@ describeWithEmulators('Firebase Rules harness', () => {
       );
     }
   });
+
+  it('hallazgo 2: editor legacy no puede escribir accounts ni members (escalada a owner)', async () => {
+    await seedAccountMember('victim', 'operator');
+    const editorDb = testEnv!.authenticatedContext('editor-user', { role: 'editor' }).firestore();
+
+    await assertFails(editorDb.doc('accounts/account-a/members/editor-user').set({ role: 'owner', permissions: [] }));
+    await assertFails(editorDb.doc('accounts/account-a/members/victim').update({ role: 'owner' }));
+    await assertFails(editorDb.doc('accounts/account-a').update({ name: 'pwned' }));
+  });
+
+  it('hallazgo 2: admin legacy tampoco escribe accounts/members; solo Admin SDK', async () => {
+    await seedAccountMember('victim', 'operator');
+    const adminDb = testEnv!.authenticatedContext('admin-user', { role: 'admin' }).firestore();
+
+    await assertFails(adminDb.doc('accounts/account-a/members/admin-user').set({ role: 'owner' }));
+  });
+
+  it('hallazgo 2: rol view no lee users, accounts ni members por comodin', async () => {
+    await seedAccountMember('victim', 'operator');
+    await testEnv!.withSecurityRulesDisabled(async (context) => {
+      await context.firestore().doc('users/someone').set({ email: 'x@y.z', role: 'admin' });
+    });
+    const viewDb = testEnv!.authenticatedContext('view-user', { role: 'view' }).firestore();
+
+    await assertFails(viewDb.doc('users/someone').get());
+    await assertFails(viewDb.doc('accounts/account-a').get());
+    await assertFails(viewDb.doc('accounts/account-a/members/victim').get());
+  });
 });
